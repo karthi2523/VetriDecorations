@@ -69,7 +69,7 @@ export function SpatialCard({
         }
         whileHover={reduced ? undefined : { scale: spatialConfig.card3d.hoverScale }}
         transition={{ duration: 0.3 }}
-        className={`relative h-full will-change-transform ${className}`}
+        className={`relative rounded-2xl overflow-hidden h-full will-change-transform ${className}`}
       >
         {children}
 
@@ -87,7 +87,7 @@ export function SpatialCard({
         {/* Delicate gold border illumination on hover */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-20 border transition-colors duration-300 ${
+          className={`pointer-events-none absolute inset-0 rounded-2xl z-20 border transition-colors duration-300 ${
             hovered ? 'border-gold/70' : 'border-transparent'
           }`}
         />

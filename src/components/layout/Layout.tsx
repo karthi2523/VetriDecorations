@@ -1,3 +1,4 @@
+import { PhotoViewer } from '../common/PhotoViewer';
 import { useEffect, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { SpatialNavbar } from '../spatial/SpatialNavbar';
@@ -16,6 +17,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <SpatialNavbar />
       <main className="flex-1">{children}</main>
       <Footer />
+      <PhotoViewer key={pathname} />
       <FloatingWhatsApp />
     </div>
   );

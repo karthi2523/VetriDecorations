@@ -6,7 +6,7 @@ import { BeforeAfterSection } from '../components/sections/BeforeAfterSection';
 export function Gallery() {
   return (
     <>
-      <SEO title="Portfolio Gallery" description="Browse Vetri Decor's wedding mandap, reception stage, haldi, and floral décor portfolio." />
+      <SEO title="Portfolio Gallery" description="Browse Vetri Wedding Event Planners's wedding mandap, reception stage, birthday, and floral décor portfolio." />
       <PageHero
         eyebrow="Portfolio Gallery"
         title="Celebrations"

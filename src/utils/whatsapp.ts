@@ -9,16 +9,22 @@ export function buildWhatsAppUrl(message: string): string {
     : `https://wa.me/?text=${encoded}`;
 }
 
-export function buildLookEnquiryMessage(lookTitle: string): string {
-  return `Hello ${siteConfig.brandName}, I would like to enquire about the "${lookTitle}" décor inspiration for my upcoming event. Could you please share availability and details?`;
+export function buildDesignEnquiry(service: string, designId: string, route: string, reference: string) {
+  const link = new URL(window.location.href);
+  link.hash = '/' + route + '?design=' + encodeURIComponent(reference);
+  return buildWhatsAppUrl([
+    `Hello ${siteConfig.brandName}, I am interested in this decoration design.`,
+    '',
+    `Service: ${service}`,
+    `Design ID: ${designId}`,
+    link.href,
+    '',
+    'Could you please share the pricing and availability?',
+  ].join('\n'));
 }
 
 export function buildServiceEnquiryMessage(serviceTitle: string): string {
   return `Hello ${siteConfig.brandName}, I am interested in your ${serviceTitle} service. Could you please share availability and consultation details?`;
-}
-
-export function buildPackageEnquiryMessage(packageName: string): string {
-  return `Hello ${siteConfig.brandName}, I would like to request a quote for the ${packageName} decoration package.`;
 }
 
 export function buildPlannerEnquiryMessage(data: PlannerFormData): string {
@@ -38,22 +44,5 @@ export function buildPlannerEnquiryMessage(data: PlannerFormData): string {
   if (data.email) lines.push(`• Email: ${data.email}`);
   if (data.notes) lines.push(`• Notes: ${data.notes}`);
   lines.push('Could you share availability and next steps for a consultation?');
-  return lines.join('\n');
-}
-
-export function buildContactEnquiryMessage(fields: {
-  name: string;
-  phone: string;
-  email?: string;
-  eventDate?: string;
-  message: string;
-}): string {
-  const lines = [
-    `Hello ${siteConfig.brandName}, I’m ${fields.name}.`,
-    `• Phone: ${fields.phone}`,
-  ];
-  if (fields.email) lines.push(`• Email: ${fields.email}`);
-  if (fields.eventDate) lines.push(`• Event Date: ${fields.eventDate}`);
-  lines.push(`• Message: ${fields.message}`);
   return lines.join('\n');
 }

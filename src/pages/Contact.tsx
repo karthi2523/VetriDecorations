@@ -6,7 +6,7 @@ import { FaqSection } from '../components/sections/FaqSection';
 export function Contact() {
   return (
     <>
-      <SEO title="Contact" description="Contact Vetri Decor via WhatsApp enquiry to reserve your celebration date." />
+      <SEO title="Contact" description="Contact Vetri Wedding Event Planners via WhatsApp enquiry to reserve your celebration date." />
       <PageHero
         eyebrow="Contact"
         title="Start a conversation"

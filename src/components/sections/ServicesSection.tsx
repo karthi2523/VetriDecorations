@@ -1,14 +1,64 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Check, X } from 'lucide-react';
+import { clientLooks } from '../../data/gallery';
 import { services } from '../../data/services';
 import type { ServiceItem } from '../../types';
-import { buildServiceEnquiryMessage, buildWhatsAppUrl } from '../../utils/whatsapp';
+import { buildDesignEnquiry } from '../../utils/whatsapp';
 import { Reveal } from '../common/Reveal';
 import { SectionHeading } from '../common/SectionHeading';
 import { FloralDecoration } from '../animations/FloralDecoration';
 import { SpatialCard } from '../spatial/SpatialCard';
 import { SmartImage } from '../common/SmartImage';
+
+const photoFraming: Record<string, string> = {
+  'wedding-mandap': 'panorama', 'reception-stage': 'panorama', 'floral-decoration': 'panorama',
+  'entrance-decoration': 'portrait',
+};
+
+const cardFocus: Record<string, string> = {
+  'name-ceremony-decoration': '50% 64%', 'nalungu-decoration': '50% 65%',
+  'entrance-decoration': '50% 48%', 'haldi-decoration': '50% 58%',
+  'baby-shower-decoration': '50% 60%', 'school-event-decoration': '50% 65%',
+  'shop-opening-decoration': '50% 44%', 'puppetry-decoration': '50% 48%',
+};
+
+const serviceGroups: Record<string, string[]> = {
+  "Wedding": [
+    "wedding-mandap",
+    "reception-stage"
+  ],
+  "Pre-Wedding": [
+    "engagement-decoration",
+    "nalungu-decoration",
+    "haldi-decoration",
+    "mehendi-decoration",
+    "sangeeth-decoration"
+  ],
+  "Family Functions": [
+    "birthday-decoration",
+    "name-ceremony-decoration",
+    "baby-shower-decoration"
+  ],
+  "Corporate and School": [
+    "corporate-events",
+    "school-event-decoration"
+  ],
+  "Special Decorations": [
+    "entrance-decoration",
+    "floral-decoration",
+    "balloon-decoration",
+    "puppetry-decoration",
+    "shop-opening-decoration"
+  ]
+};
+
+function enquiry(service: ServiceItem) {
+  const reference = 'service-' + service.id;
+  const designId = Object.values(clientLooks).find(item => item.image === service.image)?.id ?? reference;
+  return buildDesignEnquiry(service.title, designId, 'services', reference);
+}
 
 interface ServicesSectionProps {
   showAll?: boolean;
@@ -16,7 +66,8 @@ interface ServicesSectionProps {
 
 export function ServicesSection({ showAll = true }: ServicesSectionProps) {
   const [selected, setSelected] = useState<ServiceItem | null>(null);
-  const items = showAll ? services : services.slice(0, 6);
+  const [group, setGroup] = useState('All Services');
+  const items = showAll ? services.filter(item => group === 'All Services' || serviceGroups[group].includes(item.id)) : services.slice(0, 6);
 
   return (
     <section
@@ -37,43 +88,27 @@ export function ServicesSection({ showAll = true }: ServicesSectionProps) {
           </p>
         </div>
 
+        {showAll && <div aria-label="Service categories" className="photo-filters">{['All Services', ...Object.keys(serviceGroups)].map(label => <button key={label} aria-pressed={group === label} onClick={() => setGroup(label)}>{label}</button>)}</div>}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
           {items.map((service, idx) => (
-            <Reveal key={service.id} delay={(idx % 3) * 0.06}>
+            <Reveal className="h-full" key={service.id} delay={(idx % 3) * 0.06}>
               <SpatialCard>
-                <article className="group h-full flex flex-col bg-ivory border border-beige-deep/80 overflow-hidden transition-shadow duration-500 hover:shadow-[0_22px_50px_-10px_rgba(28,20,24,0.16)]">
-                {/* Media or tasteful lotus motif when unique image isn't yet supplied */}
-                <div className="relative aspect-[16/11] overflow-hidden bg-ivory-soft">
-                  {service.image ? (
+                <article className="group h-full flex flex-col bg-ivory rounded-2xl shadow-md overflow-hidden transition-shadow duration-500 hover:shadow-[0_22px_50px_-10px_rgba(28,20,24,0.16)]">
+                <button aria-label={`Preview ${service.title}`} onClick={() => window.dispatchEvent(new CustomEvent('design-preview', { detail: service.id }))} data-framing={photoFraming[service.id]} className="service-photo relative aspect-[16/11] overflow-hidden bg-ivory-soft">
+
                     <SmartImage
+                      style={{ objectPosition: cardFocus[service.id] ?? '50% 50%' }}
                       src={service.image}
                       alt={service.imageAlt || service.title}
+                      sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-ivory-soft via-beige/60 to-blush/25 p-6 text-center">
-                      <svg
-                        width="44"
-                        height="40"
-                        viewBox="0 0 50 46"
-                        fill="none"
-                        stroke="#B8924A"
-                        strokeWidth="1.2"
-                        aria-hidden="true"
-                        className="opacity-70 transition-transform duration-500 group-hover:scale-110"
-                      >
-                        <path d="M25 40Q6 23 25 3Q44 23 25 40ZM25 40Q5 35 7 12L17 17M25 40Q45 35 43 12L33 17M25 40Q5 44 1 24L9 26M25 40Q45 44 49 24L41 26" />
-                      </svg>
-                      <span className="mt-3 text-[10px] uppercase tracking-[0.26em] text-muted">
-                        {service.category}
-                      </span>
-                    </div>
-                  )}
+
                   <span className="absolute top-3.5 left-3.5 bg-ivory/92 backdrop-blur-xs text-burgundy text-[10px] font-medium uppercase tracking-[0.2em] px-3 py-1 border border-beige-deep/70">
-                    {service.category}
+                    {service.isConcept ? 'Design inspiration' : service.category}
                   </span>
-                </div>
+                </button>
 
                 <div className="flex-1 flex flex-col p-6">
                   <h3 className="font-serif text-[26px] leading-snug text-burgundy group-hover:text-gold transition-colors">
@@ -92,7 +127,7 @@ export function ServicesSection({ showAll = true }: ServicesSectionProps) {
                       View Details
                     </button>
                     <a
-                      href={buildWhatsAppUrl(buildServiceEnquiryMessage(service.title))}
+                      href={enquiry(service)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] font-medium text-gold hover:text-burgundy transition-colors"
@@ -109,6 +144,17 @@ export function ServicesSection({ showAll = true }: ServicesSectionProps) {
         </div>
       </div>
 
+      {!showAll && (
+        <div className="mt-14 text-center">
+          <Link
+            to="/services"
+            className="group inline-flex items-center gap-2.5 rounded-full bg-burgundy text-ivory px-8 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-burgundy-mid transition-all duration-300 shadow-[0_10px_28px_-10px_rgba(104,36,56,0.45)]"
+          >
+            <span>View All {services.length} Services</span>
+            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
+      )}
       {/* Service Details Modal */}
       <AnimatePresence>
         {selected && (
@@ -140,18 +186,18 @@ export function ServicesSection({ showAll = true }: ServicesSectionProps) {
               </button>
 
               {selected.image && (
-                <div className="aspect-[16/9] w-full overflow-hidden bg-beige">
+                <button className="block aspect-[16/9] w-full overflow-hidden bg-beige" aria-label={'Expand '+selected.title} onClick={()=>window.dispatchEvent(new CustomEvent('design-preview',{detail:selected.id}))}>
                   <SmartImage
                     src={selected.image}
                     alt={selected.imageAlt || selected.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
-                </div>
+                </button>
               )}
 
               <div className="p-7 sm:p-9">
                 <p className="text-[11px] uppercase tracking-[0.26em] text-gold font-medium">
-                  {selected.category}
+                  {selected.isConcept ? 'Design inspiration' : selected.category}
                 </p>
                 <h3
                   id="service-modal-title"
@@ -177,7 +223,7 @@ export function ServicesSection({ showAll = true }: ServicesSectionProps) {
 
                 <div className="mt-8 pt-6 border-t border-beige-deep flex flex-wrap items-center gap-4">
                   <a
-                    href={buildWhatsAppUrl(buildServiceEnquiryMessage(selected.title))}
+                    href={enquiry(selected)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-burgundy text-ivory px-7 py-3 text-xs uppercase tracking-[0.16em] font-medium hover:bg-burgundy-mid transition-colors"

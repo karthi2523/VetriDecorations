@@ -1,6 +1,7 @@
 import type { StatItem } from '../types';
 
 export interface SiteConfig {
+  established: number;
   brandName: string;
   brandSubtitle: string;
   tagline: string;
@@ -30,24 +31,22 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  brandName: 'Vetri Decor',
+  established: 2012,
+  brandName: 'Vetri Wedding Event Planners',
   brandSubtitle: 'Wedding & Event Decoration',
   tagline: 'Your wedding, in full bloom.',
   description:
     'From intimate ceremonies to grand receptions, we design every floral and architectural detail around your story.',
   contact: {
-    whatsappNumber: '',
-    phoneDisplay: '',
-    phoneHref: '',
-    email: '',
+    whatsappNumber: '919578886322',
+    phoneDisplay: '+91 9578886322',
+    phoneHref: 'tel:+919578886322',
+    email: 'vetridecors.in@gmail.com',
     instagramHandle: '',
     instagramUrl: '',
-    address: '',
+    address: 'Karur, Tamil Nadu',
     googleMapsEmbedUrl: '',
-    workingHours: [
-      { days: 'Monday – Saturday', hours: 'By appointment (configure studio hours)' },
-      { days: 'Sunday', hours: 'Events & scheduled consultations' },
-    ],
+    workingHours: [{ days: 'Every day', hours: '24/7' }],
   },
   stats: [],
   navLinks: [
@@ -55,7 +54,6 @@ export const siteConfig: SiteConfig = {
     { label: 'About', to: '/about' },
     { label: 'Services', to: '/services' },
     { label: 'Gallery', to: '/gallery' },
-    { label: 'Packages', to: '/packages' },
     { label: 'Contact', to: '/contact' },
   ],
 };

@@ -31,7 +31,7 @@ export function BrandLogo({
       </svg>
       <span className="flex flex-col leading-none">
         <span
-          className={`font-serif text-[28px] sm:text-[32px] font-medium tracking-[0.06em] ${textColor}`}
+          className={`font-serif max-w-[178px] leading-[1.05] text-[19px] sm:text-[22px] font-medium tracking-[0.06em] ${textColor}`}
         >
           {siteConfig.brandName}
         </span>

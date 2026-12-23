@@ -44,9 +44,9 @@ export const faqs: FaqItem[] = [
   {
     id: 'pricing-quotes',
     category: 'Pricing & Payment',
-    question: 'Why do packages show "Request a Quote" instead of fixed prices?',
+    question: 'How is decoration pricing calculated?',
     answer:
-      'Wedding décor pricing depends on venue dimensions, seasonal fresh flower rates, structure complexity, lighting requirements, and travel logistics. Requesting a quote ensures you receive an accurate, transparent proposal with no hidden assumptions.',
+      'Wedding and event décor pricing depends on venue dimensions, seasonal fresh flower rates, structure complexity, lighting requirements, and travel logistics. Share your event details via WhatsApp or our consultation form for an accurate, tailored quote with no hidden assumptions.',
   },
   {
     id: 'payment-cancellation',

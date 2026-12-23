@@ -5,6 +5,8 @@ import { services } from '../../data/services';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { BrandLogo } from '../common/BrandLogo';
 import { GoldenParticles } from '../animations/GoldenParticles';
+import { FloralDecoration } from '../animations/FloralDecoration';
+import { MagneticButton } from '../spatial/MagneticButton';
 
 export function Footer() {
   const scrollToTop = () => {
@@ -15,11 +17,13 @@ export function Footer() {
   const featuredServices = services.slice(0, 6);
 
   return (
-    <footer className="relative bg-burgundy text-ivory/90 border-t border-gold/25 overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none opacity-65">
-        <GoldenParticles count={16} />
+    <footer className="relative bg-gradient-to-b from-burgundy via-[#551b2c] to-[#3a111d] text-ivory/90 border-t border-gold/30 overflow-hidden">
+      <div className="hidden sm:block absolute inset-0 pointer-events-none opacity-60">
+        <GoldenParticles count={14} />
       </div>
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-16 pb-12">
+      <FloralDecoration position="top-right" tone="light" />
+
+      <div className="relative z-10 max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           <div className="lg:col-span-4 space-y-5">
             <Link to="/" className="inline-block group">
@@ -28,9 +32,14 @@ export function Footer() {
             <p className="text-sm text-ivory/75 leading-relaxed max-w-xs">
               {siteConfig.description}
             </p>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-gold-light/85">
+              Est. {siteConfig.established} &middot; {contact.address}
+            </p>
             <div className="flex items-center gap-3 pt-1">
               <a
-                href={buildWhatsAppUrl(`Hello ${siteConfig.brandName}, I would like to enquire about wedding décor.`)}
+                href={buildWhatsAppUrl(
+                  `Hello ${siteConfig.brandName}, I would like to enquire about wedding décor.`,
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Enquire on WhatsApp"
@@ -116,7 +125,7 @@ export function Footer() {
               {contact.email && (
                 <a
                   href={`mailto:${contact.email}`}
-                  className="flex items-start gap-2.5 hover:text-gold-light transition-colors"
+                  className="flex items-start gap-2.5 hover:text-gold-light transition-colors break-all"
                 >
                   <Mail className="w-4 h-4 shrink-0 mt-0.5 text-gold-light" />
                   <span>{contact.email}</span>
@@ -125,33 +134,32 @@ export function Footer() {
               {contact.address && (
                 <p className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-gold-light" />
-                  <span>{contact.address}</span>
-                </p>
-              )}
-              {!contact.phoneDisplay && !contact.email && !contact.address && (
-                <p className="text-ivory/65 leading-relaxed">
-                  Reach out via our Wedding Planner or WhatsApp enquiry to check availability for your date.
+                  <span>{contact.address} · Available 24/7</span>
                 </p>
               )}
             </div>
-            <Link
-              to="/planner"
-              className="mt-2 inline-flex items-center gap-2 rounded-full border border-ivory/35 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-ivory hover:bg-ivory hover:text-burgundy transition-colors"
-            >
-              <span>Plan Your Event</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="pt-2">
+              <MagneticButton>
+                <Link
+                  to="/planner"
+                  className="inline-flex items-center gap-2 rounded-full border border-ivory/40 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-ivory hover:bg-ivory hover:text-burgundy transition-colors"
+                >
+                  <span>Plan Your Event</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </MagneticButton>
+            </div>
           </div>
         </div>
 
-        <div className="mt-14 pt-6 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory/60">
+        <div className="mt-14 pt-6 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory/65">
           <p>
             © {new Date().getFullYear()} {siteConfig.brandName}. All rights reserved.
           </p>
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex items-center gap-2 text-ivory/75 hover:text-gold-light transition-colors uppercase tracking-[0.16em]"
+            className="inline-flex items-center gap-2 text-ivory/80 hover:text-gold-light transition-colors uppercase tracking-[0.16em]"
             aria-label="Back to top"
           >
             <span>Back to top</span>

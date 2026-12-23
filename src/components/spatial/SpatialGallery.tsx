@@ -1,3 +1,4 @@
+import { SmartImage } from '../common/SmartImage';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Expand } from 'lucide-react';
@@ -85,20 +86,20 @@ export function SpatialGallery({ items, onOpenLightbox }: SpatialGalleryProps) {
                 position: 'absolute',
                 transformStyle: 'preserve-3d',
               }}
-              className={`w-[82%] sm:w-[62%] lg:w-[54%] max-w-2xl aspect-[16/10.2] overflow-hidden border shadow-[0_28px_65px_-16px_rgba(28,20,24,0.32)] bg-beige ${
+              className={`w-[82%] sm:w-[62%] lg:w-[54%] max-w-2xl aspect-[16/10.2] overflow-hidden border shadow-[0_28px_65px_-16px_rgba(28,20,24,0.32)] bg-espresso ${
                 isCenter ? 'border-gold/70 cursor-pointer' : 'border-beige-deep/60 cursor-pointer'
               } ${!isVisible ? 'pointer-events-none' : ''}`}
               onClick={() => (isCenter ? onOpenLightbox(idx) : setActive(idx))}
             >
-              <img
+              <SmartImage
                 src={item.image}
                 alt={item.alt}
                 loading="lazy"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
               <div
                 aria-hidden="true"
-                className={`absolute inset-0 transition-opacity duration-500 bg-gradient-to-t from-espresso/75 via-espresso/10 to-transparent ${
+                className={`absolute inset-0 transition-opacity duration-500 bg-gradient-to-t from-espresso/55 via-transparent to-transparent ${
                   isCenter ? 'opacity-100' : 'opacity-45'
                 }`}
               />

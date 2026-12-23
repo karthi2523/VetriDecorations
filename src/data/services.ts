@@ -1,13 +1,15 @@
-import heroImg from '../assets/images/hero.jpg';
-import img1 from '../assets/images/1.jpg';
-import img2 from '../assets/images/2.jpg';
-import img3 from '../assets/images/3.jpg';
-import img4 from '../assets/images/4.jpg';
-import mehendiImg from '../assets/images/samples/mehendi-courtyard.jpg';
-import entranceImg from '../assets/images/samples/entrance-arch.jpg';
-import birthdayImg from '../assets/images/samples/birthday-stage.jpg';
-import babyShowerImg from '../assets/images/samples/baby-shower-seemantham.jpg';
-import corporateImg from '../assets/images/samples/corporate-gala.jpg';
+import shop_openingConcept from '../assets/images/concepts/shop-opening.webp';
+import school_eventConcept from '../assets/images/concepts/school-event.webp';
+import corporate_eventConcept from '../assets/images/concepts/corporate-event.webp';
+import sangeetConcept from '../assets/images/concepts/sangeet.webp';
+import mehendiConcept from '../assets/images/concepts/mehendi.webp';
+import haldiConcept from '../assets/images/concepts/haldi.webp';
+import nalunguConcept from '../assets/images/concepts/nalungu.webp';
+import naming_ceremonyConcept from '../assets/images/concepts/naming-ceremony.webp';
+import puppetryConcept from '../assets/images/concepts/puppetry.webp';
+import baby_showerConcept from '../assets/images/concepts/baby-shower.webp';
+import engagementConcept from '../assets/images/concepts/engagement.webp';
+import { clientLooks } from './gallery';
 import type { ServiceItem } from '../types';
 
 export const services: ServiceItem[] = [
@@ -25,14 +27,14 @@ export const services: ServiceItem[] = [
       'Coordinated aisle walkway, brass lamps, and seating',
       'Lighting balanced for daylight and golden-hour rituals',
     ],
-    image: heroImg,
-    imageAlt: 'Sunset lakeside wedding mandap adorned with blush roses and chandelier',
+    image: clientLooks['wedding-mandap'].image,
+    imageAlt: clientLooks['wedding-mandap'].alt,
     category: 'Wedding',
   },
   {
     id: 'reception-stage',
     slug: 'reception-stage-decoration',
-    title: 'Reception Stage Decoration',
+    title: 'Reception Decoration',
     shortDescription:
       'Statement architectural stages with layered arches, crystal chandeliers, drapery, and warm ambient lighting.',
     fullDescription:
@@ -43,8 +45,8 @@ export const services: ServiceItem[] = [
       'Curated couple sofa and elevated step illumination',
       'Cohesive palette extending to dining and photo zones',
     ],
-    image: img2,
-    imageAlt: 'Illuminated golden jaali reception stage with three crystal chandeliers',
+    image: clientLooks['floral-canopy'].image,
+    imageAlt: clientLooks['floral-canopy'].alt,
     category: 'Reception',
   },
   {
@@ -60,9 +62,81 @@ export const services: ServiceItem[] = [
       'Candlelit guest tables and floral centerpieces',
       'Welcome signage and intimate lounge corners',
     ],
-    image: img4,
-    imageAlt: 'Blush pink floral centerpiece in a golden urn with glowing candles',
+    image: engagementConcept,
+    imageAlt: 'Design inspiration: Interlocking gold rings with pink flowers against peach drapes.',
+    isConcept: true,
     category: 'Ceremony',
+  },
+  {
+    id: 'baby-shower-decoration',
+    slug: 'baby-shower-decoration',
+    title: 'Baby Shower Decoration',
+    shortDescription:
+      'Warm, serene floral stages and traditional Seemantham styling infused with soft elegance.',
+    fullDescription:
+      'Whether a traditional Seemantham / Valaikappu ceremony or a contemporary pastel shower, we create gentle, welcoming environments filled with fresh jasmine, silk drapery, brass urlis, and comfortable seating.',
+    highlights: [
+      'Soft ivory, blush, champagne, and jasmine palettes',
+      'Traditional brass kuthuvilakku lamps and urlis',
+      'Carved ivory-and-gold ceremonial seating for the family',
+    ],
+    image: baby_showerConcept,
+    imageAlt: 'Design inspiration: Green silk on a carved chair beside brass lamps and ceremonial gifts.',
+    isConcept: true,
+    category: 'Private Events',
+  },
+  {
+    id: 'puppetry-decoration',
+    slug: 'puppetry-decoration',
+    title: 'Puppetry Decoration',
+    shortDescription: 'A decorated frame for the puppet show with room for performers behind the scenes.',
+    fullDescription: 'A decorated frame for the puppet show with room for performers behind the scenes.',
+    highlights: ['Performance backdrop', 'Audience sightlines'],
+    image: puppetryConcept,
+    imageAlt: 'Design inspiration: Five colourful puppets framed by red velvet theatre curtains.',
+    isConcept: true,
+    category: 'Puppetry',
+  },
+  {
+    id: 'name-ceremony-decoration',
+    slug: 'name-ceremony-decoration',
+    title: 'Naming Ceremony Decoration',
+    shortDescription: 'A family gathering space centred on the baby and the naming ritual.',
+    fullDescription: 'A family gathering space centred on the baby and the naming ritual.',
+    highlights: ['Ceremony seating', 'Family photo backdrop'],
+    image: naming_ceremonyConcept,
+    imageAlt: 'Design inspiration: Wooden cradle suspended beneath white flower garlands.',
+    isConcept: true,
+    category: 'Name Ceremony',
+  },
+  {
+    id: 'birthday-decoration',
+    slug: 'birthday-decoration',
+    title: 'Birthday Decoration',
+    shortDescription:
+      'Elevated milestone and intimate birthday setups featuring tasteful backdrops, lighting, and floral accents.',
+    fullDescription:
+      'Thoughtfully designed birthday décor that feels sophisticated and personal—never generic. Ideal for milestone dinners, garden brunches, and private family gatherings.',
+    highlights: [
+      'Custom theme palette and backlit arched backdrops',
+      'Organic champagne, ivory & blush balloon styling with fresh roses',
+      'Candlelit stage edges and photo-ready cake pedestals',
+    ],
+    image: clientLooks['gold-balloon-stage'].image,
+    imageAlt: clientLooks['gold-balloon-stage'].alt,
+    category: 'Private Events',
+  },
+  {
+    id: 'nalungu-decoration',
+    slug: 'nalungu-decoration',
+    title: 'Nalungu Decoration',
+    shortDescription: 'A low seating arrangement with space for family members to take part in the Nalungu rituals.',
+    fullDescription: 'A low seating arrangement with space for family members to take part in the Nalungu rituals.',
+    highlights: ['Ritual seating', 'Floral accents'],
+    image: nalunguConcept,
+    imageAlt: 'Design inspiration: Two low wooden seats above a kolam and brass ritual bowls.',
+    isConcept: true,
+    category: 'Nalungu',
   },
   {
     id: 'haldi-decoration',
@@ -77,8 +151,9 @@ export const services: ServiceItem[] = [
       'Decorated wooden jhula / swing focal point',
       'Brass urlis, earthen pots, and garden seating',
     ],
-    image: img3,
-    imageAlt: 'Marigold garland swing in a sunlit garden with brass urli bowls',
+    image: haldiConcept,
+    imageAlt: 'Design inspiration: Yellow seating and a brass petal bowl beneath marigold strings.',
+    isConcept: true,
     category: 'Pre-Wedding',
   },
   {
@@ -94,26 +169,40 @@ export const services: ServiceItem[] = [
       'Floral photo frames and playful hanging installations',
       'Coordinated textiles, bolsters, and table runners',
     ],
-    image: mehendiImg,
-    imageAlt: 'Sunlit South Indian courtyard mehendi lounge with marigold garlands, woven lanterns, and silk bolsters',
+    image: mehendiConcept,
+    imageAlt: 'Design inspiration: Pink parasols and bright cushions around a flower-covered garden swing.',
+    isConcept: true,
     category: 'Pre-Wedding',
   },
   {
-    id: 'floral-decoration',
-    slug: 'floral-decoration',
-    title: 'Floral Decoration',
+    id: 'sangeeth-decoration',
+    slug: 'sangeeth-decoration',
+    title: 'Sangeet Decoration',
+    shortDescription: 'A stage backdrop that frames the dancers and leaves the performance floor clear.',
+    fullDescription: 'A stage backdrop that frames the dancers and leaves the performance floor clear.',
+    highlights: ['Dance floor layout', 'Stage lighting'],
+    image: sangeetConcept,
+    imageAlt: 'Design inspiration: Purple dance floor under illuminated arches and mirror balls.',
+    isConcept: true,
+    category: 'Sangeeth',
+  },
+  {
+    id: 'corporate-events',
+    slug: 'corporate-events',
+    title: 'Corporate Event Decoration',
     shortDescription:
-      'Lush fresh-flower artistry across mandaps, chandeliers, staircases, pillars, and dining tablescapes.',
+      'Polished stage styling, gala dining décor, and brand-aligned floral installations for formal gatherings.',
     fullDescription:
-      'Flowers are the soul of Vetri Decor. From traditional South Indian jasmine strings to architectural rose-and-hydrangea urn arrangements, we source fresh blooms and design them with painterly balance.',
+      'Bring warmth and architectural refinement to corporate galas, product launches, award nights, and annual celebrations with clean staging, backlit panels, balanced lighting, and understated floral design.',
     highlights: [
-      'Red rose, jasmine, marigold, and hydrangea designs',
-      'Table urns, aisle petals, and hanging floral clouds',
-      'Brass kuthuvilakku and candlelit votive styling',
+      'Clean backlit fluted-panel stage backdrops',
+      'Gala table centerpieces and warm ambient lighting',
+      'Structured installation and teardown schedules',
     ],
-    image: img1,
-    imageAlt: 'Deep red rose and white jasmine floral wedding mandap',
-    category: 'Floral',
+    image: corporate_eventConcept,
+    imageAlt: 'Design inspiration: Lectern and blue presentation screen on a spotlighted stage.',
+    isConcept: true,
+    category: 'Corporate',
   },
   {
     id: 'entrance-decoration',
@@ -128,59 +217,60 @@ export const services: ServiceItem[] = [
       'Thick jasmine, rose, and floral arrival tunnels',
       'Peacock brass kuthuvilakku lamps & petal walkways',
     ],
-    image: entranceImg,
-    imageAlt: 'Traditional South Indian Tamil wedding entrance arch framed by banana trees, jasmine garlands, and brass kuthuvilakku lamps',
+    image: clientLooks['garland-arch'].image,
+    imageAlt: clientLooks['garland-arch'].alt,
     category: 'Styling',
   },
   {
-    id: 'birthday-decoration',
-    slug: 'birthday-decoration',
-    title: 'Birthday Decoration',
-    shortDescription:
-      'Elevated milestone and intimate birthday setups featuring tasteful backdrops, lighting, and floral accents.',
-    fullDescription:
-      'Thoughtfully designed birthday décor that feels sophisticated and personal—never generic. Ideal for milestone dinners, garden brunches, and private family gatherings.',
-    highlights: [
-      'Custom theme palette and backlit arched backdrops',
-      'Organic champagne, ivory & blush balloon styling with fresh roses',
-      'Candlelit stage edges and photo-ready cake pedestals',
-    ],
-    image: birthdayImg,
-    imageAlt: 'Luxury milestone birthday stage with backlit ivory arches, champagne and blush balloons, fresh roses, and candle votives',
-    category: 'Private Events',
+    id: 'school-event-decoration',
+    slug: 'school-event-decoration',
+    title: 'School Event Decoration',
+    shortDescription: 'Stage decoration for school functions, with space for presentations and group performances.',
+    fullDescription: 'Stage decoration for school functions, with space for presentations and group performances.',
+    highlights: ['Programme backdrop', 'Presentation area'],
+    image: school_eventConcept,
+    imageAlt: 'Design inspiration: Oversized pencils, books and stars frame a school stage.',
+    isConcept: true,
+    category: 'School Event',
   },
   {
-    id: 'baby-shower-decoration',
-    slug: 'baby-shower-decoration',
-    title: 'Baby Shower Decoration',
-    shortDescription:
-      'Warm, serene floral stages and traditional Seemantham styling infused with soft elegance.',
-    fullDescription:
-      'Whether a traditional Seemantham / Valaikappu ceremony or a contemporary pastel shower, we create gentle, welcoming environments filled with fresh jasmine, silk drapery, brass urlis, and comfortable seating.',
-    highlights: [
-      'Soft ivory, blush, champagne, and jasmine palettes',
-      'Traditional brass kuthuvilakku lamps and urlis',
-      'Carved ivory-and-gold ceremonial seating for the family',
-    ],
-    image: babyShowerImg,
-    imageAlt: 'Traditional South Indian Seemantham baby shower stage with blush and ivory silk drapes, jasmine strings, roses, and brass lamps',
-    category: 'Private Events',
+    id: 'balloon-decoration',
+    slug: 'balloon-decoration',
+    title: 'Balloon Decoration',
+    shortDescription: 'Balloon arches and clusters arranged around a party backdrop in your chosen colours.',
+    fullDescription: 'Balloon arches and clusters arranged around a party backdrop in your chosen colours.',
+    highlights: ['Balloon garlands', 'Display stands'],
+    image: clientLooks['violet-balloon-stage'].image,
+    imageAlt: clientLooks['violet-balloon-stage'].alt,
+    category: 'Balloon',
   },
   {
-    id: 'corporate-events',
-    slug: 'corporate-events',
-    title: 'Corporate Events',
+    id: 'floral-decoration',
+    slug: 'floral-decoration',
+    title: 'Floral Decoration',
     shortDescription:
-      'Polished stage styling, gala dining décor, and brand-aligned floral installations for formal gatherings.',
+      'Lush fresh-flower artistry across mandaps, chandeliers, staircases, pillars, and dining tablescapes.',
     fullDescription:
-      'Bring warmth and architectural refinement to corporate galas, product launches, award nights, and annual celebrations with clean staging, backlit panels, balanced lighting, and understated floral design.',
+      'Flowers are the soul of Vetri Wedding Event Planners. From traditional South Indian jasmine strings to architectural rose-and-hydrangea urn arrangements, we source fresh blooms and design them with painterly balance.',
     highlights: [
-      'Clean backlit fluted-panel stage backdrops',
-      'Gala table centerpieces and warm ambient lighting',
-      'Structured installation and teardown schedules',
+      'Red rose, jasmine, marigold, and hydrangea designs',
+      'Table urns, aisle petals, and hanging floral clouds',
+      'Brass kuthuvilakku and candlelit votive styling',
     ],
-    image: corporateImg,
-    imageAlt: 'Luxury corporate gala ballroom with backlit champagne-gold fluted stage and candlelit round dining tables',
-    category: 'Corporate',
+    image: clientLooks['flower-urns'].image,
+    imageAlt: clientLooks['flower-urns'].alt,
+    category: 'Floral',
+  },
+  {
+    id: 'shop-opening-decoration',
+    slug: 'shop-opening-decoration',
+    title: 'Shop Opening Decoration',
+    shortDescription: 'Entrance decoration that frames the ribbon cutting and welcomes customers into the shop.',
+    fullDescription: 'Entrance decoration that frames the ribbon cutting and welcomes customers into the shop.',
+    highlights: ['Doorway styling', 'Ribbon-cutting area'],
+    image: shop_openingConcept,
+    imageAlt: 'Design inspiration: Red opening ribbon across a storefront framed by marigolds.',
+    isConcept: true,
+    category: 'Shop Opening',
   },
 ];

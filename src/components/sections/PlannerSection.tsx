@@ -1,3 +1,4 @@
+import { SmartImage } from '../common/SmartImage';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, RotateCcw } from 'lucide-react';
@@ -205,11 +206,11 @@ export function PlannerSection() {
                               : 'border-beige-deep hover:border-gold'
                           }`}
                         >
-                          {opt.image ? (
+                          {opt.look ? (
                             <div className="aspect-[16/10] overflow-hidden bg-beige">
-                              <img
-                                src={opt.image}
-                                alt={opt.label}
+                              <SmartImage
+                                src={opt.look.image}
+                                alt={opt.look.alt}
                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                               />
                             </div>
@@ -259,9 +260,9 @@ export function PlannerSection() {
                           }`}
                         >
                           <div className="aspect-[16/10] overflow-hidden bg-beige">
-                            <img
-                              src={style.image}
-                              alt={style.label}
+                            <SmartImage
+                              src={style.look?.image}
+                              alt={style.look?.alt ?? style.label}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             />
                           </div>

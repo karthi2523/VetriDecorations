@@ -7,7 +7,6 @@ import { Home } from './pages/Home';
 import { About } from './pages/About';
 import { Services } from './pages/Services';
 import { Gallery } from './pages/Gallery';
-import { Packages } from './pages/Packages';
 import { WeddingPlanner } from './pages/WeddingPlanner';
 import { Contact } from './pages/Contact';
 import { NotFound } from './pages/NotFound';
@@ -29,7 +28,6 @@ function AnimatedRoutes() {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/gallery" element={<Gallery />} />
-          <Route path="/packages" element={<Packages />} />
           <Route path="/planner" element={<WeddingPlanner />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />

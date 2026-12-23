@@ -1,37 +1,24 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
-const STORAGE_KEY = 'vetri_decor_favorites';
+const key = 'vetri_decor_favorites';
+let favorites: string[] = [];
+try {
+  const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+  if (Array.isArray(saved)) favorites = saved.filter(id => typeof id === 'string');
+} catch { /* Storage can be unavailable in private browsing. */ }
+
+const listeners = new Set<() => void>();
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
 
 export function useFavorites() {
-  const [favorites, setFavorites] = useState<string[]>(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
-    } catch {
-      // Ignore storage quota or private mode failures
-    }
-  }, [favorites]);
-
-  const toggleFavorite = useCallback((id: string) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  }, []);
-
-  const isFavorite = useCallback(
-    (id: string) => favorites.includes(id),
-    [favorites],
-  );
-
-  return { favorites, toggleFavorite, isFavorite };
+  const saved = useSyncExternalStore(subscribe, () => favorites);
+  function toggleFavorite(id: string) {
+    favorites = favorites.includes(id) ? favorites.filter(value => value !== id) : [...favorites, id];
+    try { localStorage.setItem(key, JSON.stringify(favorites)); } catch { /* Keep in-memory favourites. */ }
+    listeners.forEach(listener => listener());
+  }
+  return { favorites: saved, toggleFavorite, isFavorite: (id: string) => saved.includes(id) };
 }

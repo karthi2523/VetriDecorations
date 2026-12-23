@@ -1,54 +1,43 @@
-import heroImg from '../assets/images/hero.jpg';
-import img1 from '../assets/images/1.jpg';
-import img2 from '../assets/images/2.jpg';
-import img3 from '../assets/images/3.jpg';
-import img4 from '../assets/images/4.jpg';
-import mehendiImg from '../assets/images/samples/mehendi-courtyard.jpg';
-import birthdayImg from '../assets/images/samples/birthday-stage.jpg';
-import babyShowerImg from '../assets/images/samples/baby-shower-seemantham.jpg';
-import corporateImg from '../assets/images/samples/corporate-gala.jpg';
+import { services } from './services';
+import { clientLooks } from './gallery';
 
-export const plannerEventTypes = [
-  { id: 'wedding', label: 'Wedding Ceremony', subtitle: 'Mandap, aisle & sacred rituals', image: heroImg },
-  { id: 'reception', label: 'Reception', subtitle: 'Evening stage, chandeliers & dining', image: img2 },
-  { id: 'engagement', label: 'Engagement', subtitle: 'Ring ceremony & floral backdrop', image: img4 },
-  { id: 'haldi', label: 'Haldi', subtitle: 'Marigold garlands & joyful rituals', image: img3 },
-  { id: 'mehendi', label: 'Mehendi', subtitle: 'Colourful lounges & jhula', image: mehendiImg },
-  { id: 'birthday', label: 'Birthday', subtitle: 'Milestone dinners & parties', image: birthdayImg },
-  { id: 'baby-shower', label: 'Baby Shower / Seemantham', subtitle: 'Warm floral family celebration', image: babyShowerImg },
-  { id: 'corporate', label: 'Corporate Event', subtitle: 'Galas, launches & formal stages', image: corporateImg },
-];
+export const plannerEventTypes = services.map(service => ({
+  id: service.id,
+  label: service.title,
+  subtitle: service.isConcept ? 'Design inspiration. ' + service.shortDescription : service.shortDescription,
+  look: service.image ? { image: service.image, alt: service.imageAlt ?? service.title } : undefined,
+}));
 
 export const plannerStyles = [
   {
     id: 'royal-traditional',
     label: 'Royal Traditional',
-    subtitle: 'Deep crimson roses, jasmine garlands & brass lamps',
-    image: img1,
+    subtitle: 'Carved pillars, banana plants & flower garlands',
+    look: clientLooks['courtyard-stage'],
   },
   {
     id: 'romantic-pastel',
     label: 'Romantic Pastel',
-    subtitle: 'Blush roses, hydrangeas, sheer drapes & warm gold',
-    image: heroImg,
+    subtitle: 'Blush drapes & pale flower clusters',
+    look: clientLooks['blush-drapes'],
   },
   {
     id: 'champagne-modern',
     label: 'Champagne Luxury',
-    subtitle: 'Jaali arches, crystal chandeliers & ivory florals',
-    image: img2,
+    subtitle: 'Warm arches & suspended ivory flowers',
+    look: clientLooks['floral-canopy'],
   },
   {
     id: 'garden-festive',
     label: 'Garden Festive',
-    subtitle: 'Sunlit marigolds, woven textures & outdoor jhula',
-    image: img3,
+    subtitle: 'Petal circles, brass vessels & waterside flowers',
+    look: clientLooks['waterside-flowers'],
   },
   {
     id: 'candlelit-intimate',
     label: 'Candlelit Intimate',
     subtitle: 'Glowing votives, gold urns & soft canopy light',
-    image: img4,
+    look: undefined,
   },
 ];
 

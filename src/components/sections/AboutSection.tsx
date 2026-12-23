@@ -1,16 +1,18 @@
+import { SmartImage } from '../common/SmartImage';
+import { clientLooks } from '../../data/gallery';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
-import heroImg from '../../assets/images/hero.jpg';
-import img2 from '../../assets/images/2.jpg';
-import img4 from '../../assets/images/4.jpg';
 import { siteConfig } from '../../config/siteConfig';
 import { Reveal } from '../common/Reveal';
 import { SectionHeading } from '../common/SectionHeading';
 import { FloralDecoration } from '../animations/FloralDecoration';
 import { GoldenParticles } from '../animations/GoldenParticles';
 import { AmbientLighting } from '../animations/AmbientLighting';
+import { AnimatedButton } from '../animations/AnimatedButton';
+import { MagneticButton } from '../spatial/MagneticButton';
+import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 
 function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -49,17 +51,26 @@ interface AboutSectionProps {
 export function AboutSection({ compact = false }: AboutSectionProps) {
   const hasStats = siteConfig.stats.length > 0;
   const mediaRef = useRef<HTMLDivElement>(null);
+  const archRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotionPreference();
   const { scrollYProgress } = useScroll({
     target: mediaRef,
     offset: ['start end', 'end start'],
   });
   const floatY = useTransform(scrollYProgress, [0, 1], [18, -18]);
 
+  const { scrollYProgress: archProgress } = useScroll({
+    target: archRef,
+    offset: ['start end', 'end start'],
+  });
+  const archY = useTransform(archProgress, [0, 1], ['-4%', '4%']);
+  const archScale = useTransform(archProgress, [0, 0.5, 1], [1.1, 1.05, 1.02]);
+
   return (
     <>
       <section
         id="about"
-        className="relative py-24 sm:py-32 bg-ivory overflow-hidden"
+        className="relative py-16 sm:py-24 bg-ivory overflow-hidden"
       >
         <AmbientLighting variant="light" />
         <FloralDecoration position="top-right" tone="gold" />
@@ -68,29 +79,70 @@ export function AboutSection({ compact = false }: AboutSectionProps) {
             {/* Editorial overlapping images with subtle parallax */}
             <div ref={mediaRef} className="lg:col-span-6 relative">
               <Reveal>
-                <div className="relative pb-12 sm:pb-16 pr-6 sm:pr-14">
-                  <div className="relative overflow-hidden border border-beige-deep/80 bg-beige aspect-[4/4.3]">
-                    <img
-                      src={heroImg}
-                      alt="Sunset carved wedding mandap draped in blush pink fabrics and roses"
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
-                    />
+                <div className="relative pb-6 sm:pb-16 pr-4 sm:pr-14">
+                  {/* Lead South Indian wedding mandap photograph (landscape ratio preserves full pillars & bowls) */}
+                  <div className="relative overflow-hidden rounded-xl border border-beige-deep/90 bg-beige aspect-[16/10] shadow-[0_22px_55px_-18px_rgba(28,20,24,0.22)]">
+                    <button
+                      type="button"
+                      className="group block w-full h-full cursor-zoom-in"
+                      aria-label={`View ${clientLooks['wedding-mandap'].title}`}
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent('design-preview', {
+                            detail: {
+                              id: 'wedding-mandap',
+                              ids: ['wedding-mandap', 'peacock-backdrop', 'garden-wall'],
+                            },
+                          }),
+                        )
+                      }
+                    >
+                      <SmartImage
+                        src={clientLooks['wedding-mandap'].image}
+                        alt={clientLooks['wedding-mandap'].alt}
+                        sizes="(min-width: 1024px) 46vw, 95vw"
+                        loading="lazy"
+                        style={{ objectPosition: '50% 44%' }}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    </button>
                   </div>
+
+                  {/* Overlapping antique-gold brass & jasmine detail photograph (fully visible on desktop & mobile) */}
                   <motion.div
                     style={{ y: floatY }}
-                    className="absolute right-0 bottom-0 w-[52%] sm:w-[46%] aspect-[4/3.6] overflow-hidden border-[6px] border-ivory shadow-[0_20px_50px_rgba(36,15,21,0.16)] bg-beige"
+                    className="relative sm:absolute right-0 sm:bottom-0 -mt-10 sm:mt-0 ml-auto w-[62%] sm:w-[40%] aspect-[4/4.6] rounded-xl overflow-hidden border-[6px] border-ivory ring-1 ring-gold/30 shadow-[0_26px_60px_-14px_rgba(28,20,24,0.28)] bg-beige z-10"
                   >
-                    <img
-                      src={img4}
-                      alt="Candlelit blush pink dining tablescape with golden floral urn"
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.04]"
-                    />
+                    <button
+                      type="button"
+                      className="group block w-full h-full cursor-zoom-in"
+                      aria-label={`View ${clientLooks['peacock-backdrop'].title}`}
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent('design-preview', {
+                            detail: {
+                              id: 'peacock-backdrop',
+                              ids: ['wedding-mandap', 'peacock-backdrop', 'garden-wall'],
+                            },
+                          }),
+                        )
+                      }
+                    >
+                      <SmartImage
+                        src={clientLooks['peacock-backdrop'].image}
+                        alt={clientLooks['peacock-backdrop'].alt}
+                        sizes="(min-width: 1024px) 20vw, 55vw"
+                        loading="lazy"
+                        style={{ objectPosition: '50% 50%' }}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    </button>
                   </motion.div>
+
+                  {/* Delicate champagne-gold corner accent */}
                   <div
                     aria-hidden="true"
-                    className="hidden sm:block absolute -left-4 -top-4 w-24 h-24 border-l border-t border-gold/55 pointer-events-none"
+                    className="hidden sm:block absolute -left-4 -top-4 w-24 h-24 border-l border-t border-gold/60 pointer-events-none"
                   />
                 </div>
               </Reveal>
@@ -174,27 +226,68 @@ export function AboutSection({ compact = false }: AboutSectionProps) {
         </div>
       </section>
 
-      {/* Architectural 50/50 split band inspired by Lyfe Hotels & Louis Poulsen */}
+      {/* Architectural 60/40 asymmetric split band inspired by Italic, HUMAHOME & Archi Green */}
       {!compact && (
         <section
           aria-label="Architecture and Lighting Philosophy"
-          className="grid grid-cols-1 lg:grid-cols-2 border-y border-gold/25 overflow-hidden"
+          className="relative grid grid-cols-1 lg:grid-cols-12 border-y border-gold/30 overflow-hidden bg-burgundy"
         >
-          <div className="relative aspect-[16/11] lg:aspect-auto lg:min-h-[520px] overflow-hidden bg-espresso">
-            <img
-              src={img2}
-              alt="Champagne gold arched reception stage illuminated by crystal chandeliers"
-              loading="lazy"
-              className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+          {/* Photograph side (~58–60% desktop width) */}
+          <div
+            ref={archRef}
+            className="relative lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[560px] overflow-hidden bg-espresso"
+          >
+            <motion.button
+              type="button"
+              style={reduced ? undefined : { y: archY, scale: archScale }}
+              initial={reduced ? { opacity: 1 } : { opacity: 0.75 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="group block w-full h-full cursor-zoom-in will-change-transform"
+              aria-label={`View ${clientLooks['garden-stage'].title}`}
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent('design-preview', {
+                    detail: {
+                      id: 'garden-stage',
+                      ids: ['wedding-mandap', 'peacock-backdrop', 'garden-stage'],
+                    },
+                  }),
+                )
+              }
+            >
+              <SmartImage
+                src={clientLooks['garden-stage'].image}
+                alt={clientLooks['garden-stage'].alt}
+                sizes="(min-width: 1024px) 60vw, 100vw"
+                loading="lazy"
+                style={{ objectPosition: '50% 62%' }}
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+            </motion.button>
+
+            {/* Subtle warm vignette along the seam joining the burgundy panel */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#3f1320]/45 to-transparent"
             />
           </div>
-          <div className="relative bg-burgundy text-ivory flex items-center px-7 py-16 sm:px-14 lg:px-20 overflow-hidden">
+
+          {/* Content panel side (~40–42% desktop width) */}
+          <div className="relative lg:col-span-5 bg-gradient-to-br from-burgundy via-[#5a1e30] to-[#3f1320] text-ivory flex items-center px-7 py-16 sm:px-12 lg:px-14 xl:px-16 overflow-hidden">
+            {/* Subtle overlapping champagne-gold architectural accent line across the seam */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute left-0 top-12 bottom-12 w-px bg-gradient-to-b from-transparent via-gold/60 to-transparent"
+            />
             <AmbientLighting variant="dark" />
-            <div className="absolute inset-0 pointer-events-none">
-              <GoldenParticles count={22} />
+            <div className="hidden sm:block absolute inset-0 pointer-events-none">
+              <GoldenParticles count={20} />
             </div>
             <FloralDecoration position="bottom-right" tone="light" />
-            <Reveal className="relative z-10 max-w-lg">
+
+            <Reveal className="relative z-10 max-w-md">
               <div className="flex items-center gap-3.5 text-[11px] font-medium uppercase tracking-[0.28em] text-gold-light">
                 <span className="w-9 h-px bg-gold-light" aria-hidden="true" />
                 <span>Architecture &amp; Light</span>
@@ -203,19 +296,21 @@ export function AboutSection({ compact = false }: AboutSectionProps) {
                 Quiet grandeur, composed in{' '}
                 <em className="italic text-blush">warm light</em>
               </h2>
-              <p className="mt-5 text-[15px] leading-[1.85] text-ivory/80">
+              <p className="mt-5 text-[15px] leading-[1.85] text-ivory/82">
                 Like luxury hospitality spaces, memorable wedding venues depend on
                 proportion, texture, and warm golden illumination. Every arch, chandelier
                 drop, and floral cluster is composed so the room feels serene by day and
                 cinematic after dusk.
               </p>
-              <Link
-                to="/packages"
-                className="mt-8 group inline-flex items-center gap-2.5 rounded-full border border-ivory/45 px-7 py-3 text-xs uppercase tracking-[0.16em] font-medium text-ivory hover:bg-ivory hover:text-burgundy transition-colors"
-              >
-                <span>Explore Collections</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
+
+              <div className="mt-9">
+                <MagneticButton>
+                  <AnimatedButton to="/services" variant="outline">
+                    <span>Explore Services</span>
+                    <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </AnimatedButton>
+                </MagneticButton>
+              </div>
             </Reveal>
           </div>
         </section>

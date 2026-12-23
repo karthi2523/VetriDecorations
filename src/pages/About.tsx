@@ -36,9 +36,9 @@ const processSteps = [
 export function About() {
   return (
     <>
-      <SEO title="About Us" description="Discover Vetri Decor's luxury Indian wedding and event decoration philosophy." />
+      <SEO title="About Us" description="Discover Vetri Wedding Event Planners's luxury Indian wedding and event decoration philosophy." />
       <PageHero
-        eyebrow="About Vetri Decor"
+        eyebrow="About Vetri Wedding Event Planners"
         title="Design rooted in"
         italicWord="tradition & romance"
         description="We believe wedding décor should feel lived-in, luminous, and unmistakably yours."

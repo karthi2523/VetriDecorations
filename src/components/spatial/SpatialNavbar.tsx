@@ -26,7 +26,12 @@ export function SpatialNavbar() {
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 lg:px-10 pt-3 sm:pt-4 pointer-events-none">
+      <motion.header
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 lg:px-10 pt-3 sm:pt-4 pointer-events-none"
+      >
         <div
           className={`pointer-events-auto max-w-[1400px] mx-auto rounded-full px-5 sm:px-7 py-2.5 sm:py-3 flex items-center justify-between gap-4 transition-all duration-500 ${
             isHeroTop ? 'glass-dark' : 'glass-light'
@@ -42,7 +47,7 @@ export function SpatialNavbar() {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-1"
+            className="hidden xl:flex items-center gap-1"
           >
             {siteConfig.navLinks.map((link) => (
               <NavLink
@@ -79,7 +84,7 @@ export function SpatialNavbar() {
             ))}
           </nav>
 
-          <div className="hidden lg:flex items-center shrink-0">
+          <div className="hidden xl:flex items-center shrink-0">
             <Link
               to="/planner"
               className={`group inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[11px] uppercase tracking-[0.16em] font-medium transition-all duration-300 ${
@@ -98,7 +103,7 @@ export function SpatialNavbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className={`lg:hidden p-2 rounded-full transition-colors ${
+            className={`xl:hidden p-2 rounded-full transition-colors ${
               isHeroTop
                 ? 'text-ivory hover:bg-ivory/15'
                 : 'text-burgundy hover:bg-beige'
@@ -107,7 +112,7 @@ export function SpatialNavbar() {
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
-      </header>
+      </motion.header>
 
       <AnimatePresence>
         {mobileOpen && (
@@ -116,7 +121,7 @@ export function SpatialNavbar() {
             animate={{ opacity: 1, backdropFilter: 'blur(18px)' }}
             exit={{ opacity: 0, backdropFilter: 'blur(0px)' }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 lg:hidden bg-ivory/94 pt-28 pb-10 px-6 flex flex-col justify-between overflow-y-auto"
+            className="fixed inset-0 z-40 xl:hidden bg-ivory/94 pt-28 pb-10 px-6 flex flex-col justify-between overflow-y-auto"
           >
             <nav
               aria-label="Mobile navigation"

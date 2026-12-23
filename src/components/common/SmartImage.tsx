@@ -1,40 +1,31 @@
 import { useState, type ImgHTMLAttributes } from 'react';
-import fallbackImg from '../../assets/images/hero.jpg';
+import { clientLooks } from '../../data/gallery';
 
-interface SmartImageProps extends ImgHTMLAttributes<HTMLImageElement> {
-  fallbackSrc?: string;
-}
+const photos = new Map(Object.values(clientLooks).map(item => [item.image, item]));
 
-export function SmartImage({
-  src,
-  fallbackSrc = fallbackImg,
-  alt,
-  className = '',
-  onError,
-  onLoad,
-  ...rest
-}: SmartImageProps) {
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
+export function SmartImage({ src, alt, className, sizes = '(min-width: 1024px) 42vw, 100vw', ...props }: ImgHTMLAttributes<HTMLImageElement>) {
+  const [loadedSrc, setLoadedSrc] = useState<string>();
+  const [failedSrc, setFailedSrc] = useState<string>();
+  if (!src || failedSrc === src) {
+    return <span role="img" aria-label={alt} className={`grid place-items-center bg-beige p-4 text-center text-sm text-muted ${className ?? ''}`}>{alt}</span>;
+  }
 
+  const photo = photos.get(src);
   return (
     <img
-      {...rest}
-      src={failed ? fallbackSrc : src}
+      data-ready={loadedSrc === src}
+      onLoad={() => setLoadedSrc(src)}
+      decoding="async"
+      loading="lazy"
+      {...props}
+      src={src}
       alt={alt}
-      onLoad={(e) => {
-        setLoaded(true);
-        onLoad?.(e);
-      }}
-      onError={(e) => {
-        if (!failed) setFailed(true);
-        onError?.(e);
-      }}
-      className={`transition-opacity duration-500 ${
-        loaded || rest.loading === 'eager' || rest.fetchPriority === 'high'
-          ? 'opacity-100'
-          : 'opacity-0'
-      } ${className}`}
+      width={photo?.width}
+      height={photo?.height}
+      srcSet={photo?.srcSet}
+      sizes={sizes}
+      className={className}
+      onError={() => setFailedSrc(src)}
     />
   );
 }

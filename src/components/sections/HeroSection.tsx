@@ -1,40 +1,84 @@
+import { SmartImage } from '../common/SmartImage';
+import { preload } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { heroSlides } from '../../data/gallery';
 import { siteConfig } from '../../config/siteConfig';
-import { FallingPetals } from '../animations/FallingPetals';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { AmbientLighting } from '../animations/AmbientLighting';
+import { GoldenParticles } from '../animations/GoldenParticles';
+import { RosePetalEffect } from '../animations/RosePetalEffect';
 import { ParallaxBackground } from '../animations/ParallaxBackground';
 import { AnimatedButton } from '../animations/AnimatedButton';
 import { MagneticButton } from '../spatial/MagneticButton';
+import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 
-const SLIDE_DURATION = 6500;
+const SLIDE_DURATION = 4000;
+const CROSSFADE_DURATION = 0.8;
+
+/** Slide-specific focal points & subtle Ken Burns pan vectors for each of the 4 hero scenes */
+const slideChoreography = [
+  { position: '50% 44%', fromX: '-1.2%', toX: '1.2%', fromY: '0.8%', toY: '-0.8%' }, // wedding-mandap
+  { position: '50% 60%', fromX: '1.0%', toX: '-1.0%', fromY: '-0.5%', toY: '0.7%' }, // garden-wall
+  { position: '50% 64%', fromX: '-0.8%', toX: '1.0%', fromY: '0.6%', toY: '-0.6%' }, // waterside-flowers
+  { position: '50% 50%', fromX: '0.8%', toX: '-0.8%', fromY: '-0.6%', toY: '0.6%' }, // ivory-flower-frame
+];
 
 export function HeroSection() {
+  preload(heroSlides[0].image, {
+    as: 'image',
+    imageSrcSet: heroSlides[0].srcSet,
+    imageSizes: '100vw',
+    fetchPriority: 'high',
+  });
+
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
+  const isInitialMount = useRef(true);
   const sectionRef = useRef<HTMLElement>(null);
+  const touchX = useRef(0);
+  const reduced = useReducedMotionPreference();
   const total = heroSlides.length;
   const activeSlide = heroSlides[current];
+  const choreo = slideChoreography[current] ?? slideChoreography[0];
+
+  useEffect(() => {
+    isInitialMount.current = false;
+  }, []);
+
+  // Reliable autoplay timer: starts immediately on mount, restarts on manual slide change
+  useEffect(() => {
+    if (paused || reduced || total <= 1) return;
+    const timer = window.setTimeout(() => {
+      setCurrent((prev) => (prev + 1) % total);
+    }, SLIDE_DURATION);
+    return () => window.clearTimeout(timer);
+  }, [current, paused, reduced, total]);
+
+  // Preload & decode the next slide so crossfades never show a blank frame or blurry pop-in
+  useEffect(() => {
+    if (total <= 1) return;
+    const nextSlide = heroSlides[(current + 1) % total];
+    const img = new Image();
+    img.sizes = '100vw';
+    if (nextSlide.srcSet) img.srcset = nextSlide.srcSet;
+    img.src = nextSlide.image;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {});
+    }
+  }, [current, total]);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   });
 
-  // Subtle parallax depth on scroll
+  // Scroll-triggered cinematic exit depth
   const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
-  const copyY = useTransform(scrollYProgress, [0, 1], ['0%', '10%']);
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
-
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => {
-      setCurrent((prev) => (prev + 1) % total);
-    }, SLIDE_DURATION);
-    return () => window.clearInterval(timer);
-  }, [paused, total]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.06]);
+  const copyY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.18]);
 
   const go = (delta: number) => {
     setCurrent((prev) => (prev + delta + total) % total);
@@ -45,122 +89,192 @@ export function HeroSection() {
       ref={sectionRef}
       id="hero"
       aria-label="Featured wedding décor showcase"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onTouchStart={(e) => {
+        touchX.current = e.touches[0].clientX;
+      }}
+      onTouchEnd={(e) => {
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        if (Math.abs(dx) > 55) go(dx < 0 ? 1 : -1);
+      }}
       className="relative min-h-[92vh] sm:min-h-[100svh] w-full flex items-center bg-espresso text-ivory overflow-hidden"
     >
-      {/* Background slideshow with subtle Ken Burns zoom & scroll parallax */}
-      <motion.div style={{ y: bgY }} className="absolute inset-0 -bottom-16">
+      {/* Layer 1: Background slideshow with Ken Burns zoom + pan & scroll exit parallax */}
+      <motion.div
+        style={reduced ? undefined : { y: bgY, scale: bgScale }}
+        className="hero-frame absolute inset-0 -bottom-16"
+      >
         <AnimatePresence mode="sync">
           <motion.div
             key={activeSlide.id}
-            initial={{ opacity: 0, scale: 1.07 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={
+              reduced
+                ? { opacity: 1 }
+                : isInitialMount.current
+                  ? { opacity: 1, scale: 1.08, x: choreo.fromX, y: choreo.fromY }
+                  : { opacity: 0, scale: 1.08, x: choreo.fromX, y: choreo.fromY }
+            }
+            animate={
+              reduced
+                ? { opacity: 1 }
+                : { opacity: 1, scale: 1.01, x: choreo.toX, y: choreo.toY }
+            }
             exit={{ opacity: 0 }}
             transition={{
-              opacity: { duration: 1.15, ease: 'easeInOut' },
-              scale: { duration: 8, ease: 'easeOut' },
+              opacity: { duration: CROSSFADE_DURATION, ease: 'easeInOut' },
+              scale: { duration: 4.8, ease: 'easeOut' },
+              x: { duration: 4.8, ease: 'easeOut' },
+              y: { duration: 4.8, ease: 'easeOut' },
             }}
-            className="absolute inset-0"
+            className="absolute inset-0 will-change-transform"
           >
-            <img
-              src={activeSlide.image}
-              alt={activeSlide.alt}
-              className="w-full h-full object-cover object-center"
-              fetchPriority={current === 0 ? 'high' : 'auto'}
-            />
+            <button
+              type="button"
+              className="block w-full h-full cursor-zoom-in"
+              aria-label={`View ${activeSlide.title}`}
+              onClick={() =>
+                window.dispatchEvent(
+                  new CustomEvent('design-preview', {
+                    detail: { id: activeSlide.id, ids: heroSlides.map((item) => item.id) },
+                  }),
+                )
+              }
+            >
+              <SmartImage
+                sizes="100vw"
+                loading="eager"
+                src={activeSlide.image}
+                alt={activeSlide.alt}
+                style={{ objectPosition: choreo.position }}
+                className="w-full h-full object-cover"
+                fetchPriority={current === 0 ? 'high' : 'auto'}
+              />
+            </button>
           </motion.div>
         </AnimatePresence>
       </motion.div>
 
-      {/* Editorial dark gradient overlays for readability */}
+      {/* Layer 2: Localized editorial scrim behind left typography (keeps right side bright) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-[#1c0b10]/84 via-[#1c0b10]/44 to-[#1c0b10]/14"
+        className="hero-shade pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(28,11,16,0.78)_0%,rgba(28,11,16,0.44)_36%,rgba(28,11,16,0.08)_62%,transparent_78%)]"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#1c0b10]/74 via-transparent to-[#1c0b10]/36"
+        className="hero-shade pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1c0b10]/62 via-transparent to-[#1c0b10]/22"
       />
 
-      {/* Soft cursor-responsive ambient radial lighting */}
-      <ParallaxBackground depth={0.55} className="absolute inset-0 z-[2]">
+      {/* Layer 3: Soft cursor-responsive ambient radial lighting */}
+      <ParallaxBackground depth={0.65} className="pointer-events-none absolute inset-0 z-[2]">
         <AmbientLighting variant="hero" />
       </ParallaxBackground>
 
-      {/* Realistic falling rose petals canvas (biased toward open right space) */}
-      <div className="absolute inset-0 z-[4] pointer-events-none">
-        <FallingPetals />
+      {/* Layer 4: Subtle champagne-gold floating dust particles */}
+      <ParallaxBackground
+        depth={0.35}
+        className="hero-shade pointer-events-none absolute inset-0 z-[3] opacity-75"
+      >
+        <GoldenParticles count={18} />
+      </ParallaxBackground>
+
+      {/* Layer 4b: Multilayer realistic falling rose petals (persists seamlessly across slides) */}
+      <div className="pointer-events-none absolute inset-0 z-[4]">
+        <RosePetalEffect desktopCount={20} mobileCount={8} />
       </div>
 
-      {/* Foreground typography */}
+      {/* Layer 5: Staggered editorial typography */}
       <motion.div
-        style={{ y: copyY, opacity: copyOpacity }}
-        className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 pt-28 pb-36 sm:pb-40"
+        style={reduced ? undefined : { y: copyY, opacity: copyOpacity }}
+        className="hero-copy pointer-events-none relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 pt-28 pb-36 sm:pb-40"
       >
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.3em] text-gold-light"
-        >
-          <span className="w-10 h-px bg-gold-light" aria-hidden="true" />
-          <span>{siteConfig.brandSubtitle}</span>
-        </motion.div>
+        <div className="max-w-[650px]">
+          <div className="overflow-hidden">
+            <motion.div
+              initial={reduced ? { opacity: 1 } : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center gap-3.5 text-[11px] font-medium uppercase tracking-[0.28em] text-gold-light"
+            >
+              <span className="w-9 h-px bg-gold-light" aria-hidden="true" />
+              <span>
+                {siteConfig.contact.address} &middot; Est. {siteConfig.established}
+              </span>
+            </motion.div>
+          </div>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 26 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 font-serif text-[clamp(3.3rem,7.4vw,6.9rem)] font-normal leading-[0.96] tracking-[-0.02em] max-w-3xl text-ivory"
-        >
-          Your wedding,
-          <br />
-          <span className="font-script text-[1.1em] font-normal text-blush tracking-normal block mt-1">
-            in full bloom.
-          </span>
-        </motion.h1>
+          <h1 className="mt-5 font-serif text-[clamp(2.55rem,5.4vw,5.4rem)] font-normal leading-[1.08] tracking-[-0.015em] text-ivory">
+            <span className="block overflow-hidden pb-1">
+              <motion.span
+                className="block"
+                initial={reduced ? { opacity: 1 } : { opacity: 0, y: '100%' }}
+                animate={{ opacity: 1, y: '0%' }}
+                transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              >
+                Your wedding,
+              </motion.span>
+            </span>
+            <span className="block overflow-hidden pb-2.5 pr-3">
+              <motion.span
+                className="font-serif italic font-normal text-blush tracking-[-0.01em] block"
+                initial={reduced ? { opacity: 1 } : { opacity: 0, y: '92%' }}
+                animate={{ opacity: 1, y: '0%' }}
+                transition={{ duration: 0.85, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
+                in full bloom.
+              </motion.span>
+            </span>
+          </h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-6 text-[15px] sm:text-base text-ivory/86 max-w-md leading-relaxed"
-        >
-          {siteConfig.description}
-        </motion.p>
+          <motion.p
+            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.72, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 text-[16px] sm:text-[17px] text-ivory/90 max-w-[440px] leading-[1.7]"
+          >
+            {siteConfig.description}
+          </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-9 flex flex-wrap items-center gap-4"
-        >
-          <MagneticButton>
-            <AnimatedButton href="#gallery" variant="light">
-              <span>Explore Our Work</span>
-              <ArrowDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
-            </AnimatedButton>
-          </MagneticButton>
+          <motion.div
+            initial={reduced ? { opacity: 1 } : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.72, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto mt-8 flex flex-wrap items-center gap-4"
+          >
+            <MagneticButton>
+              <AnimatedButton to="/gallery" variant="light">
+                <span>Explore Our Work</span>
+                <ArrowDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+              </AnimatedButton>
+            </MagneticButton>
 
-          <MagneticButton>
-            <AnimatedButton to="/planner" variant="outline">
-              <span>Plan Your Wedding</span>
-              <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </AnimatedButton>
-          </MagneticButton>
-        </motion.div>
+            <MagneticButton>
+              <AnimatedButton
+                external
+                href={buildWhatsAppUrl(
+                  `Hello ${siteConfig.brandName}, I would like to enquire about decoration.`,
+                )}
+                variant="outline"
+              >
+                <span>WhatsApp Enquiry</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </AnimatedButton>
+            </MagneticButton>
+          </motion.div>
+        </div>
       </motion.div>
 
-      {/* Bottom controls & progress */}
+      {/* Bottom glass slide controls, selector indicators & progress */}
       <div className="absolute bottom-7 inset-x-0 z-10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div
+            className="flex items-center gap-3"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+          >
             <button
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous slide"
-              className="w-11 h-11 rounded-full border border-ivory/50 flex items-center justify-center text-ivory hover:bg-ivory/15 hover:border-gold-light transition-colors"
+              className="glass-dark w-11 h-11 rounded-full flex items-center justify-center text-ivory hover:border-gold-light transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -168,7 +282,7 @@ export function HeroSection() {
               type="button"
               onClick={() => go(1)}
               aria-label="Next slide"
-              className="w-11 h-11 rounded-full border border-ivory/50 flex items-center justify-center text-ivory hover:bg-ivory/15 hover:border-gold-light transition-colors"
+              className="glass-dark w-11 h-11 rounded-full flex items-center justify-center text-ivory hover:border-gold-light transition-colors"
             >
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -177,11 +291,11 @@ export function HeroSection() {
               <span>0{current + 1}</span>
               <span className="w-14 sm:w-20 h-[1.5px] bg-ivory/25 relative overflow-hidden">
                 <motion.span
-                  key={`${current}-${paused}`}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
+                  key={`${current}-${paused}-${reduced}`}
+                  initial={{ scaleX: reduced ? 1 : 0 }}
+                  animate={{ scaleX: paused || reduced ? 0 : 1 }}
                   transition={{
-                    duration: paused ? 0.2 : SLIDE_DURATION / 1000,
+                    duration: paused || reduced ? 0.15 : SLIDE_DURATION / 1000,
                     ease: 'linear',
                   }}
                   style={{ transformOrigin: 'left' }}
@@ -190,17 +304,32 @@ export function HeroSection() {
               </span>
               <span className="text-ivory/60">0{total}</span>
             </div>
+
+            <div className="hidden sm:flex items-center gap-1.5 ml-2" aria-label="Select slide">
+              {heroSlides.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setCurrent(idx)}
+                  aria-label={`Show ${slide.title}`}
+                  aria-pressed={idx === current}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === current ? 'w-5 bg-gold-light' : 'w-1.5 bg-ivory/40 hover:bg-ivory/75'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="hidden md:flex items-center gap-6">
             <AnimatePresence mode="wait">
               <motion.span
                 key={activeSlide.id}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
+                exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.35 }}
-                className="font-serif italic text-2xl text-ivory/95"
+                className="font-serif italic text-2xl text-ivory/95 drop-shadow-xs"
               >
                 {activeSlide.title}
               </motion.span>
@@ -209,12 +338,16 @@ export function HeroSection() {
 
           <a
             href="#about"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+            }}
             aria-label="Scroll to About section"
-            className="hidden sm:inline-flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-ivory/70 hover:text-gold-light transition-colors"
+            className="hidden sm:inline-flex flex-col items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-ivory/75 hover:text-gold-light transition-colors"
           >
             <span>Scroll</span>
             <motion.span
-              animate={{ y: [0, 5, 0] }}
+              animate={reduced ? undefined : { y: [0, 5, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               className="w-px h-7 bg-current"
             />

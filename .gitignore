@@ -44,3 +44,6 @@ Thumbs.db
 !src/assets/images/samples/
 !src/assets/images/samples/**
 node_modules
+
+/pictures/
+/IMAGE_MAPPING.md
