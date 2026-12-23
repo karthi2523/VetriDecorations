@@ -33,7 +33,7 @@ export function SpatialNavbar() {
         className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 lg:px-10 pt-3 sm:pt-4 pointer-events-none"
       >
         <div
-          className={`pointer-events-auto max-w-[1400px] mx-auto rounded-full px-5 sm:px-7 py-2.5 sm:py-3 flex items-center justify-between gap-4 transition-all duration-500 ${
+          className={`pointer-events-auto max-w-[1400px] mx-auto rounded-full px-4 sm:px-7 py-2 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-500 ${
             isHeroTop ? 'glass-dark' : 'glass-light'
           }`}
         >

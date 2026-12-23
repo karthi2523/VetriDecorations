@@ -14,15 +14,15 @@ import { AnimatedButton } from '../animations/AnimatedButton';
 import { MagneticButton } from '../spatial/MagneticButton';
 import { useReducedMotionPreference } from '../../hooks/useReducedMotionPreference';
 
-const SLIDE_DURATION = 4000;
+const SLIDE_DURATION = 5500;
 const CROSSFADE_DURATION = 0.8;
 
-/** Slide-specific focal points & subtle Ken Burns pan vectors for each of the 4 hero scenes */
+/** Slide-specific desktop & mobile focal points plus subtle Ken Burns pan vectors */
 const slideChoreography = [
-  { position: '50% 44%', fromX: '-1.2%', toX: '1.2%', fromY: '0.8%', toY: '-0.8%' }, // wedding-mandap
-  { position: '50% 60%', fromX: '1.0%', toX: '-1.0%', fromY: '-0.5%', toY: '0.7%' }, // garden-wall
-  { position: '50% 64%', fromX: '-0.8%', toX: '1.0%', fromY: '0.6%', toY: '-0.6%' }, // waterside-flowers
-  { position: '50% 50%', fromX: '0.8%', toX: '-0.8%', fromY: '-0.6%', toY: '0.6%' }, // ivory-flower-frame
+  { position: '50% 44%', mobilePosition: '50% 38%', fromX: '-1.2%', toX: '1.2%', fromY: '0.8%', toY: '-0.8%' }, // wedding-mandap
+  { position: '50% 60%', mobilePosition: '50% 52%', fromX: '1.0%', toX: '-1.0%', fromY: '-0.5%', toY: '0.7%' }, // garden-wall
+  { position: '50% 64%', mobilePosition: '50% 54%', fromX: '-0.8%', toX: '1.0%', fromY: '0.6%', toY: '-0.6%' }, // waterside-flowers
+  { position: '50% 50%', mobilePosition: '50% 44%', fromX: '0.8%', toX: '-0.8%', fromY: '-0.6%', toY: '0.6%' }, // ivory-flower-frame
 ];
 
 export function HeroSection() {
@@ -96,7 +96,7 @@ export function HeroSection() {
         const dx = e.changedTouches[0].clientX - touchX.current;
         if (Math.abs(dx) > 55) go(dx < 0 ? 1 : -1);
       }}
-      className="relative min-h-[92vh] sm:min-h-[100svh] w-full flex items-center bg-espresso text-ivory overflow-hidden"
+      className="relative min-h-[92svh] sm:min-h-[100svh] w-full flex items-end sm:items-center bg-espresso text-ivory overflow-hidden"
     >
       {/* Layer 1: Background slideshow with Ken Burns zoom + pan & scroll exit parallax */}
       <motion.div
@@ -121,9 +121,9 @@ export function HeroSection() {
             exit={{ opacity: 0 }}
             transition={{
               opacity: { duration: CROSSFADE_DURATION, ease: 'easeInOut' },
-              scale: { duration: 4.8, ease: 'easeOut' },
-              x: { duration: 4.8, ease: 'easeOut' },
-              y: { duration: 4.8, ease: 'easeOut' },
+              scale: { duration: 6.2, ease: 'easeOut' },
+              x: { duration: 6.2, ease: 'easeOut' },
+              y: { duration: 6.2, ease: 'easeOut' },
             }}
             className="absolute inset-0 will-change-transform"
           >
@@ -144,7 +144,12 @@ export function HeroSection() {
                 loading="eager"
                 src={activeSlide.image}
                 alt={activeSlide.alt}
-                style={{ objectPosition: choreo.position }}
+                style={
+                  {
+                    objectPosition: choreo.position,
+                    '--hero-pos-mobile': choreo.mobilePosition,
+                  } as React.CSSProperties
+                }
                 className="w-full h-full object-cover"
                 fetchPriority={current === 0 ? 'high' : 'auto'}
               />
@@ -153,14 +158,18 @@ export function HeroSection() {
         </AnimatePresence>
       </motion.div>
 
-      {/* Layer 2: Localized editorial scrim behind left typography (keeps right side bright) */}
+      {/* Layer 2: Localized editorial scrim behind typography (desktop left-edge, mobile bottom-to-top) */}
       <div
         aria-hidden="true"
-        className="hero-shade pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(28,11,16,0.78)_0%,rgba(28,11,16,0.44)_36%,rgba(28,11,16,0.08)_62%,transparent_78%)]"
+        className="hero-shade pointer-events-none hidden sm:block absolute inset-0 bg-[linear-gradient(90deg,rgba(28,11,16,0.78)_0%,rgba(28,11,16,0.44)_36%,rgba(28,11,16,0.08)_62%,transparent_78%)]"
       />
       <div
         aria-hidden="true"
-        className="hero-shade pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1c0b10]/62 via-transparent to-[#1c0b10]/22"
+        className="hero-shade pointer-events-none hidden sm:block absolute inset-0 bg-gradient-to-t from-[#1c0b10]/62 via-transparent to-[#1c0b10]/22"
+      />
+      <div
+        aria-hidden="true"
+        className="hero-mobile-scrim pointer-events-none sm:hidden absolute inset-0"
       />
 
       {/* Layer 3: Soft cursor-responsive ambient radial lighting */}
@@ -201,7 +210,7 @@ export function HeroSection() {
             </motion.div>
           </div>
 
-          <h1 className="mt-5 font-serif text-[clamp(2.55rem,5.4vw,5.4rem)] font-normal leading-[1.08] tracking-[-0.015em] text-ivory">
+          <h1 className="mt-4 sm:mt-5 font-serif text-[clamp(2.35rem,5.4vw,5.4rem)] font-normal leading-[1.08] tracking-[-0.015em] text-ivory">
             <span className="block overflow-hidden pb-1">
               <motion.span
                 className="block"
@@ -212,9 +221,9 @@ export function HeroSection() {
                 Your wedding,
               </motion.span>
             </span>
-            <span className="block overflow-hidden pb-2.5 pr-3">
+            <span className="block overflow-hidden pb-2.5 pr-4">
               <motion.span
-                className="font-serif italic font-normal text-blush tracking-[-0.01em] block"
+                className="font-script text-[1.08em] font-normal text-blush tracking-normal block leading-[1.12]"
                 initial={reduced ? { opacity: 1 } : { opacity: 0, y: '92%' }}
                 animate={{ opacity: 1, y: '0%' }}
                 transition={{ duration: 0.85, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
@@ -228,7 +237,7 @@ export function HeroSection() {
             initial={reduced ? { opacity: 1 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.72, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-4 text-[16px] sm:text-[17px] text-ivory/90 max-w-[440px] leading-[1.7]"
+            className="mt-3 sm:mt-4 text-[15px] sm:text-[17px] text-ivory/90 max-w-[440px] leading-[1.65]"
           >
             {siteConfig.description}
           </motion.p>
@@ -237,22 +246,23 @@ export function HeroSection() {
             initial={reduced ? { opacity: 1 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.72, delay: 0.44, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto mt-8 flex flex-wrap items-center gap-4"
+            className="pointer-events-auto mt-6 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4"
           >
-            <MagneticButton>
-              <AnimatedButton to="/gallery" variant="light">
+            <MagneticButton className="w-full sm:w-auto">
+              <AnimatedButton to="/gallery" variant="light" className="w-full sm:w-auto min-h-[48px]">
                 <span>Explore Our Work</span>
                 <ArrowDown className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
               </AnimatedButton>
             </MagneticButton>
 
-            <MagneticButton>
+            <MagneticButton className="w-full sm:w-auto">
               <AnimatedButton
                 external
                 href={buildWhatsAppUrl(
                   `Hello ${siteConfig.brandName}, I would like to enquire about decoration.`,
                 )}
                 variant="outline"
+                className="w-full sm:w-auto min-h-[48px]"
               >
                 <span>WhatsApp Enquiry</span>
                 <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
